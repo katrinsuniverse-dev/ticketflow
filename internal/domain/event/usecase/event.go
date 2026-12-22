@@ -35,3 +35,21 @@ func (uc *UseCase) GetEventList(ctx context.Context, reqData *event_dto.GetEvent
 
 	return event_dto.NewGetEventListResponse(eventList), nil
 }
+
+func (uc *UseCase) CreateEvent(ctx context.Context, reqData *event_dto.CreateEventRequest) (*event_dto.CreateEventResponse, error) {
+
+	const fnName = "CreateEvent"
+
+	if err := reqData.Validate(); err != nil {
+		return nil, err
+	}
+	event:=reqData.ToEntity()
+
+	event, err := uc.eventRepo.CreateEvent(ctx, event)
+	if err != nil {
+		return nil, error_utils.NewWrapLogError(pkgName, fnName, "eventRepo.CreateEvent", err)
+	}
+
+	return event_dto.NewCreateEventResponse(event), nil
+}
+

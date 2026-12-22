@@ -7,4 +7,5 @@ import (
 
 type iEventRepo interface {
 	GetEventList(ctx context.Context) ([]*event_entity.Event, error)
+	CreateEvent(ctx context.Context, event *event_entity.Event) (*event_entity.Event, error) 
 }

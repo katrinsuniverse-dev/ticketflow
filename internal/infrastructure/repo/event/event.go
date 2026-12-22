@@ -35,3 +35,22 @@ func (r *Repository) GetEventList(ctx context.Context) ([]*event_entity.Event, e
 
 	return events, nil
 }
+
+func (r *Repository) CreateEvent(ctx context.Context, event *event_entity.Event) (*event_entity.Event, error) {
+	rows, err := r.db.Query(ctx, `
+		INSERT into events (title, description, date, total_seats, available_seats, price)
+		VALUES ($1,$2,$3,$4,$4,$5)
+		RETURNING id, title, description, date, total_seats, available_seats, price, created_at
+	`, event.Title, event.Description, event.Date, event.TotalSeats, event.Price) 
+	
+	if err != nil {
+		return event, err
+	}
+
+	event, err = pgx.CollectOneRow(rows, pgx.RowToAddrOfStructByName[event_entity.Event])
+	if err != nil {
+		return event, err
+	}
+
+	return event, nil
+}

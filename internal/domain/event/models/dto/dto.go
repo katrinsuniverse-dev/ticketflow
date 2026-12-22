@@ -2,6 +2,7 @@ package event_dto
 
 import (
 	event_entity "ticketflow/internal/domain/event/entity"
+	"ticketflow/internal/apperrors"
 	"time"
 )
 
@@ -44,4 +45,64 @@ func NewGetEventListResponse(eventList []*event_entity.Event) []*GetEventListRes
 	}
 
 	return result
+}
+
+type CreateEventRequest struct {
+	Title string 
+	Description string 
+	Date time.Time 
+	TotalSeats int
+	Price int 
+}
+
+func (dto *CreateEventRequest) Validate() error {
+	const (
+    fieldTitle = "title"
+    fieldDate = "date"
+    fieldTotalSeats = "total_seats"
+	fieldPrice = "price"
+	)
+
+	var isRequiredErr apperrors.IsRequired
+
+	if dto.Title == "" {
+		isRequiredErr.AddField(fieldTitle)
+	}
+
+	if dto.Date.IsZero() {
+		isRequiredErr.AddField(fieldDate)
+	}
+
+	if dto.TotalSeats == 0 {
+		isRequiredErr.AddField(fieldTotalSeats)
+	}
+
+	if dto.Price == 0 {
+		isRequiredErr.AddField(fieldPrice)
+	}
+
+	if isRequiredErr.HasError() {
+		return &isRequiredErr
+	}
+	return nil
+} 
+
+
+func (dto *CreateEventRequest) ToEntity() *event_entity.Event {
+	return &event_entity.Event {
+		Title: dto.Title, 
+		Description: dto.Description,
+		Date: dto.Date,
+		TotalSeats: dto.TotalSeats,
+		Price: dto.Price,
+	}
+} 
+
+
+type CreateEventResponse struct {
+	ID int `json: "id"`
+}
+
+func NewCreateEventResponse(event *event_entity.Event) *CreateEventResponse {
+	return &CreateEventResponse {ID: event.ID}
 }
