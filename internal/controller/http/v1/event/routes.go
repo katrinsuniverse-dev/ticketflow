@@ -23,6 +23,7 @@ func New(
 	{
 		h.GET("", r.getEventList)
 		h.POST("", r.createEvent)
+		h.GET("/:id", r.getEventByID)
 	}
 }
 
@@ -50,6 +51,27 @@ func (r *router) createEvent(ctx *gin.Context) {
 	domainData := reqData.ToDomain()
 
 	data, err := r.uc.CreateEvent(ctx, domainData)
+	if err != nil {
+		handleError(ctx, err)
+		return
+	}
+
+	response.SendOkData(ctx, data)
+}
+
+func (r *router) getEventByID(ctx *gin.Context) {
+
+	var reqData event_router_models.GetEventByIDRequest
+	//_ = ctx.ShouldBindUri(&reqData)
+
+	if err := ctx.ShouldBindUri(&reqData); err != nil {
+		response.SendBadRequest(ctx, err)
+		return
+	}
+
+	domainData := reqData.ToDomain()
+
+	data, err := r.uc.GetEventByID(ctx, domainData)
 	if err != nil {
 		handleError(ctx, err)
 		return

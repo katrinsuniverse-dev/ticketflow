@@ -105,3 +105,44 @@ type CreateEventResponse struct {
 func NewCreateEventResponse(event *event_entity.Event) *CreateEventResponse {
 	return &CreateEventResponse{ID: event.ID}
 }
+
+// MARK: GetEventBYIDRequest
+type GetEventByIDRequest struct {
+	ID int64
+}
+
+func (dto *GetEventByIDRequest) Validate() error {
+	if dto.ID <= 0 {
+		return &apperrors.IncorrectFormat{
+			Field: "id",
+		}
+	}
+
+	return nil
+}
+
+type GetEventByIDResponse struct {
+	ID             int       `json:"id"`
+	Title          string    `json:"title"`
+	Description    string    `json:"description"`
+	Date           time.Time `json:"date"`
+	TotalSeats     int       `json:"total_seats"`
+	AvailableSeats int       `json:"available_seats"`
+	Price          int       `json:"price"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+//Здесь мы описываем, какие данные хотим получить в результате выполнения UseCase
+
+func NewGetEventByIDResponse(event *event_entity.Event) *GetEventByIDResponse {
+	return &GetEventByIDResponse{
+		ID:             event.ID,
+		Title:          event.Title,
+		Description:    event.Description,
+		Date:           event.Date,
+		TotalSeats:     event.TotalSeats,
+		AvailableSeats: event.AvailableSeats,
+		Price:          event.Price,
+		CreatedAt:      event.CreatedAt,
+	}
+}

@@ -24,3 +24,14 @@ type CreateEventRequest struct {
 func (r *CreateEventRequest) ToDomain() *event_dto.CreateEventRequest {
 	return (*event_dto.CreateEventRequest)(r)
 }
+
+// MARK: GetEventByIDRequest
+type GetEventByIDRequest struct {
+	ID int64 `uri:"id" binding:"required"`
+}
+
+//uri:"id" — Gin должен взять значение из параметра URL с именем id
+
+func (r *GetEventByIDRequest) ToDomain() *event_dto.GetEventByIDRequest {
+	return (*event_dto.GetEventByIDRequest)(r)
+}
