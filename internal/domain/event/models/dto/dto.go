@@ -1,8 +1,8 @@
 package event_dto
 
 import (
-	event_entity "ticketflow/internal/domain/event/entity"
 	"ticketflow/internal/apperrors"
+	event_entity "ticketflow/internal/domain/event/entity"
 	"time"
 )
 
@@ -27,13 +27,14 @@ type GetEventListResponse struct {
 
 func newGetEventListResponse_Item(event *event_entity.Event) *GetEventListResponse {
 	return &GetEventListResponse{
-		ID:          event.ID,
-		Title:       event.Title,
-		Description: event.Description,
-		Date:        event.Date,
-		TotalSeats:  event.TotalSeats,
-		Price:       event.Price,
-		CreatedAt:   event.CreatedAt,
+		ID:             event.ID,
+		Title:          event.Title,
+		Description:    event.Description,
+		Date:           event.Date,
+		TotalSeats:     event.TotalSeats,
+		AvailableSeats: event.AvailableSeats,
+		Price:          event.Price,
+		CreatedAt:      event.CreatedAt,
 	}
 }
 
@@ -48,19 +49,19 @@ func NewGetEventListResponse(eventList []*event_entity.Event) []*GetEventListRes
 }
 
 type CreateEventRequest struct {
-	Title string 
-	Description string 
-	Date time.Time 
-	TotalSeats int
-	Price int 
+	Title       string
+	Description string
+	Date        time.Time
+	TotalSeats  int
+	Price       int
 }
 
 func (dto *CreateEventRequest) Validate() error {
 	const (
-    fieldTitle = "title"
-    fieldDate = "date"
-    fieldTotalSeats = "total_seats"
-	fieldPrice = "price"
+		fieldTitle      = "title"
+		fieldDate       = "date"
+		fieldTotalSeats = "total_seats"
+		fieldPrice      = "price"
 	)
 
 	var isRequiredErr apperrors.IsRequired
@@ -85,24 +86,22 @@ func (dto *CreateEventRequest) Validate() error {
 		return &isRequiredErr
 	}
 	return nil
-} 
-
+}
 
 func (dto *CreateEventRequest) ToEntity() *event_entity.Event {
-	return &event_entity.Event {
-		Title: dto.Title, 
+	return &event_entity.Event{
+		Title:       dto.Title,
 		Description: dto.Description,
-		Date: dto.Date,
-		TotalSeats: dto.TotalSeats,
-		Price: dto.Price,
+		Date:        dto.Date,
+		TotalSeats:  dto.TotalSeats,
+		Price:       dto.Price,
 	}
-} 
-
+}
 
 type CreateEventResponse struct {
-	ID int `json: "id"`
+	ID int `json:"id"`
 }
 
 func NewCreateEventResponse(event *event_entity.Event) *CreateEventResponse {
-	return &CreateEventResponse {ID: event.ID}
+	return &CreateEventResponse{ID: event.ID}
 }
