@@ -22,17 +22,34 @@ func New(
 	h := handler.Group("/events")
 	{
 		h.GET("", r.getEventList)
+		h.POST("", r.createEvent)
 	}
 }
 
 func (r *router) getEventList(ctx *gin.Context) {
 
 	var reqData event_router_models.GetEventListRequest
-	_ = ctx.ShouldBindUri(&reqData)
+	_ = ctx.ShouldBindJSON(&reqData)
 
 	domainData := reqData.ToDomain()
 
 	data, err := r.uc.GetEventList(ctx, domainData)
+	if err != nil {
+		handleError(ctx, err)
+		return
+	}
+
+	response.SendOkData(ctx, data)
+}
+
+func (r *router) createEvent(ctx *gin.Context) {
+
+	var reqData event_router_models.CreateEventRequest
+	_ = ctx.ShouldBindJSON(&reqData)
+
+	domainData := reqData.ToDomain()
+
+	data, err := r.uc.CreateEvent(ctx, domainData)
 	if err != nil {
 		handleError(ctx, err)
 		return
