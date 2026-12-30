@@ -70,3 +70,21 @@ func (uc *UseCase) GetEventByID(ctx context.Context, reqData *event_dto.GetEvent
 
 	return event_dto.NewGetEventByIDResponse(event), nil
 }
+
+//MARK:DeleteEventbyID
+
+func (uc *UseCase) DeleteEventByID(ctx context.Context, reqData *event_dto.DeleteEventByIDRequest) error {
+
+	const fnName = "DeleteEventByID"
+
+	if err := reqData.Validate(); err != nil {
+		return err
+	}
+
+	err := uc.eventRepo.DeleteEventByID(ctx, reqData.ID)
+	if err != nil {
+		return error_utils.NewWrapLogError(pkgName, fnName, "eventRepo.DeleteEventByID", err)
+	}
+
+	return nil
+}

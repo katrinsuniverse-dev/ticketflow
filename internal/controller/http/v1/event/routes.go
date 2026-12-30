@@ -1,6 +1,8 @@
 package event_router
 
 import (
+	"net/http"
+
 	event_router_models "ticketflow/internal/controller/http/v1/event/models"
 	"ticketflow/internal/controller/response"
 
@@ -24,6 +26,7 @@ func New(
 		h.GET("", r.getEventList)
 		h.POST("", r.createEvent)
 		h.GET("/:id", r.getEventByID)
+		h.DELETE("/:id", r.deleteEventByID)
 	}
 }
 
@@ -78,4 +81,24 @@ func (r *router) getEventByID(ctx *gin.Context) {
 	}
 
 	response.SendOkData(ctx, data)
+}
+
+// MARK:
+func (r *router) deleteEventByID(ctx *gin.Context) {
+	var reqData event_router_models.DeleteEventByIDRequest
+
+	if err := ctx.ShouldBindUri(&reqData); err != nil {
+		response.SendBadRequest(ctx, err)
+		return
+	}
+
+	domainData := reqData.ToDomain()
+
+	err := r.uc.DeleteEventByID(ctx, domainData)
+	if err != nil {
+		handleError(ctx, err)
+		return
+	}
+
+	ctx.Status(http.StatusNoContent)
 }
