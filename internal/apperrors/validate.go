@@ -1,7 +1,9 @@
 package apperrors
-import ( 
+
+import (
 	"fmt"
-	"strings")
+	"strings"
+)
 
 type IsRequired struct {
 	Fields []string
@@ -30,17 +32,17 @@ func (e *IsRequired) HasError() bool {
 }
 
 type IncorrectFormat struct {
-    Field string
+	Field string
 }
 
 func (e *IncorrectFormat) Error() string {
-    return fmt.Sprintf("Поле %q имеет некорректный формат", e.Field)
+	return fmt.Sprintf("Поле %q имеет некорректный формат", e.Field)
 }
 
 type ZeroHours struct {
-    Field string
+	Field string
 }
 
 func (e *ZeroHours) Error() string {
-    return fmt.Sprintf("Значение %s не может быть нулём", e.Field)
+	return fmt.Sprintf("Значение %s не может быть нулём", e.Field)
 }

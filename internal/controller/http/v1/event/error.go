@@ -1,10 +1,11 @@
 package event_router
 
 import (
-	"ticketflow/internal/controller/response"
 	"errors"
-	"github.com/gin-gonic/gin"
 	"ticketflow/internal/apperrors"
+	"ticketflow/internal/controller/response"
+
+	"github.com/gin-gonic/gin"
 )
 
 func handleError(ctx *gin.Context, err error) {
@@ -12,5 +13,12 @@ func handleError(ctx *gin.Context, err error) {
 		response.SendBadRequest(ctx, errType)
 		return
 	}
+
+	//добавили еще одну ошибку по GetID EventNotFound
+	if errType, ok := errors.AsType[*apperrors.EventNotFound](err); ok {
+		response.SendNotFound(ctx, errType)
+		return
+	}
+
 	response.SendInternalServerError(ctx, err)
 }

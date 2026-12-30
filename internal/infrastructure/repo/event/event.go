@@ -2,6 +2,8 @@ package event_repo
 
 import (
 	"context"
+	"errors"
+	"ticketflow/internal/apperrors"
 	event_entity "ticketflow/internal/domain/event/entity"
 	"ticketflow/pkg/postgres"
 
@@ -41,8 +43,8 @@ func (r *Repository) CreateEvent(ctx context.Context, event *event_entity.Event)
 		INSERT into events (title, description, date, total_seats, available_seats, price)
 		VALUES ($1,$2,$3,$4,$4,$5)
 		RETURNING id, title, description, date, total_seats, available_seats, price, created_at
-	`, event.Title, event.Description, event.Date, event.TotalSeats, event.Price) 
-	
+	`, event.Title, event.Description, event.Date, event.TotalSeats, event.Price)
+
 	if err != nil {
 		return event, err
 	}
@@ -54,3 +56,31 @@ func (r *Repository) CreateEvent(ctx context.Context, event *event_entity.Event)
 
 	return event, nil
 }
+
+//MARK:GetEventByID
+
+func (r *Repository) GetEventByID(ctx context.Context, id int64) (*event_entity.Event, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, title, description, date, total_seats, available_seats, price, created_at
+		FROM events
+		WHERE id = $1
+	`, id)
+	if err != nil {
+		return nil, err
+	}
+
+	event, err := pgx.CollectOneRow(rows, pgx.RowToAddrOfStructByName[event_entity.Event])
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, &apperrors.EventNotFound{ID: id}
+		}
+		return nil, err
+	}
+
+	return event, nil
+} //добавим кастомную ошиюку в internal/apperrors на случай если события с искомым id не будет
+//Например, клиент запрашивает событие с ID 15.
+//PostgreSQL не находит запись.
+//CollectExactlyOneRow возвращает pgx.ErrNoRows.
+//Repository преобразует её в apperrors.EventNotFound.
+//Ошибка передаётся выше по слоям приложения.

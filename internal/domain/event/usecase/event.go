@@ -43,7 +43,7 @@ func (uc *UseCase) CreateEvent(ctx context.Context, reqData *event_dto.CreateEve
 	if err := reqData.Validate(); err != nil {
 		return nil, err
 	}
-	event:=reqData.ToEntity()
+	event := reqData.ToEntity()
 
 	event, err := uc.eventRepo.CreateEvent(ctx, event)
 	if err != nil {
@@ -53,3 +53,20 @@ func (uc *UseCase) CreateEvent(ctx context.Context, reqData *event_dto.CreateEve
 	return event_dto.NewCreateEventResponse(event), nil
 }
 
+//MARK:GetEventbyID
+
+func (uc *UseCase) GetEventByID(ctx context.Context, reqData *event_dto.GetEventByIDRequest) (*event_dto.GetEventByIDResponse, error) {
+
+	const fnName = "GetEventByID"
+
+	if err := reqData.Validate(); err != nil {
+		return nil, err
+	}
+
+	event, err := uc.eventRepo.GetEventByID(ctx, reqData.ID)
+	if err != nil {
+		return nil, error_utils.NewWrapLogError(pkgName, fnName, "eventRepo.GetEventByID", err)
+	}
+
+	return event_dto.NewGetEventByIDResponse(event), nil
+}
