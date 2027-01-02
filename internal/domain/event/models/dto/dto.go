@@ -146,3 +146,19 @@ func NewGetEventByIDResponse(event *event_entity.Event) *GetEventByIDResponse {
 		CreatedAt:      event.CreatedAt,
 	}
 }
+
+// MARK: DeleteEventBYIDRequest
+type DeleteEventByIDRequest struct {
+	ID int64
+}
+
+// Шаг 6.1 проверка validate
+func (dto *DeleteEventByIDRequest) Validate() error {
+	if dto.ID <= 0 {
+		return &apperrors.IncorrectFormat{
+			Field: "id",
+		}
+	}
+
+	return nil
+}

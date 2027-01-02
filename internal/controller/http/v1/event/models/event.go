@@ -35,3 +35,12 @@ type GetEventByIDRequest struct {
 func (r *GetEventByIDRequest) ToDomain() *event_dto.GetEventByIDRequest {
 	return (*event_dto.GetEventByIDRequest)(r)
 }
+
+// MARK: DELETE EventByID
+type DeleteEventByIDRequest struct {
+	ID int64 `uri:"id" binding:"required"`
+}
+
+func (r *DeleteEventByIDRequest) ToDomain() *event_dto.DeleteEventByIDRequest {
+	return (*event_dto.DeleteEventByIDRequest)(r)
+}

@@ -84,3 +84,22 @@ func (r *Repository) GetEventByID(ctx context.Context, id int64) (*event_entity.
 //CollectExactlyOneRow возвращает pgx.ErrNoRows.
 //Repository преобразует её в apperrors.EventNotFound.
 //Ошибка передаётся выше по слоям приложения.
+
+// MARK: DeleteEventByID
+func (r *Repository) DeleteEventByID(ctx context.Context, id int64) error {
+	tag, err := r.db.Exec(ctx, `
+		DELETE FROM events
+        WHERE id = $1
+    `, id)
+	//Exec() возвращает CommandTag — информацию о выполненной SQL-команде
+
+	if err != nil {
+		return err
+	}
+
+	if tag.RowsAffected() == 0 { // метод возвращает количество строк, затронутых SQL-командой
+		return &apperrors.EventNotFound{ID: id}
+	}
+
+	return nil
+}
